@@ -2,7 +2,7 @@ import numpy as np
 from matplotlib.patches import Circle, FancyArrowPatch
 
 
-class IcebergRenderer:
+class GameRenderer:
     def __init__(self, ax, simulation):
         self.ax = ax
         self.sim = simulation
@@ -10,10 +10,10 @@ class IcebergRenderer:
         self.force_scale = 0.01
         self.velocity_scale = 0.5
 
-        self._setup_iceberg()
+        self._setup_canvas()
         self._create_markers()
 
-    def _setup_iceberg(self):
+    def _setup_canvas(self):
         self.ax.set_xlim(0, 10)
         self.ax.set_ylim(0, 10)
         self.ax.set_aspect("equal")

@@ -7,7 +7,7 @@ from matplotlib.animation import FuncAnimation
 from matplotlib.backend_bases import MouseButton
 
 from simulation.engine import Simulation
-from visualization.iceberg import IcebergRenderer
+from visualization.game_renderer import GameRenderer
 
 
 class InteractiveApp:
@@ -25,7 +25,7 @@ class InteractiveApp:
         self.fig, self.ax = plt.subplots(figsize=(8, 8))
         self.fig.patch.set_facecolor("#f8fafb")
 
-        self.renderer = IcebergRenderer(self.ax, self.sim)
+        self.renderer = GameRenderer(self.ax, self.sim)
 
         self._setup_controls()
 

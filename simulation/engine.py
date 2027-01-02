@@ -2,6 +2,8 @@ import numpy as np
 
 from simulation.seal import Seal
 from simulation.controllers import CursorController
+from simulation.iceberg import Iceberg
+from simulation.obstacles import CircularObstacle
 
 
 class Simulation:
@@ -12,11 +14,42 @@ class Simulation:
         )
 
         self.controller = CursorController()
+        
+        self.iceberg = Iceberg([
+            [2.0, 0.5],
+            [7.5, 0.5],
+            [9.5, 2.5],
+            [9.5, 7.0],
+            [8.0, 9.0],
+            [5.5, 9.5],
+            [2.0, 9.0],
+            [0.5, 7.0],
+            [0.5, 3.0]
+        ])
+
+        self.obstacles = [
+            CircularObstacle(center=[2.5, 3.0], radius=0.65),
+            CircularObstacle(center=[7.5, 4.5], radius=0.80),
+            CircularObstacle(center=[4.0, 7.5], radius=0.70)
+        ]
 
         self.nominal_force = np.zeros(2)
         self.filtered_force = np.zeros(2)
 
         self.time = 0.0
+        
+    @property
+    def in_collision(self):
+        position = self.seal.position
+        radius = self.seal.radius
+
+        return (
+            not self.iceberg.contains(position, radius)
+            or any(
+                obstacle.collides(position, radius)
+                for obstacle in self.obstacles
+            )
+        )
 
     def step(self, dt, cursor_position=None, thrust_active=False):
         self._update_nominal_force(cursor_position, thrust_active)

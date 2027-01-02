@@ -109,3 +109,68 @@ def test_mass_change():
         light.seal.velocity,
         2 * heavy.seal.velocity
     )
+    
+def test_initial_position_safe():
+    sim = Simulation()
+
+    assert not sim.in_collision
+
+
+def test_collision_outside_iceberg():
+    sim = Simulation()
+
+    sim.seal.state[:2] = [0.0, 0.0]
+
+    assert sim.in_collision
+
+
+def test_collision_near_iceberg_edge():
+    sim = Simulation()
+
+    sim.seal.state[:2] = [0.7, 5.0]
+
+    assert sim.in_collision
+
+
+def test_collision_inside_obstacle():
+    sim = Simulation()
+
+    obstacle = sim.obstacles[0]
+    sim.seal.state[:2] = obstacle.center
+
+    assert sim.in_collision
+
+
+def test_partial_obstacle_collision():
+    sim = Simulation()
+
+    obstacle = sim.obstacles[0]
+
+    distance = obstacle.radius + sim.seal.radius - 0.1
+
+    sim.seal.state[:2] = obstacle.center + np.array([distance, 0.0])
+
+    assert sim.in_collision
+
+
+def test_collision_recovery():
+    sim = Simulation()
+
+    sim.seal.state[:2] = sim.obstacles[0].center
+
+    assert sim.in_collision
+
+    sim.seal.state[:2] = [5.0, 5.0]
+
+    assert not sim.in_collision
+
+
+def test_collision_without_obstacles():
+    sim = Simulation()
+    sim.obstacles = []
+
+    assert not sim.in_collision
+
+    sim.seal.state[:2] = [0.0, 0.0]
+
+    assert sim.in_collision

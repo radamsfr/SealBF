@@ -1,5 +1,5 @@
 import numpy as np
-from matplotlib.patches import Circle, FancyArrowPatch
+from matplotlib.patches import Circle, FancyArrowPatch, Polygon
 
 
 class GameRenderer:
@@ -11,19 +11,23 @@ class GameRenderer:
         self.velocity_scale = 0.5
 
         self._setup_canvas()
+        self._create_environment()
         self._create_markers()
 
     def _setup_canvas(self):
         self.ax.set_xlim(0, 10)
         self.ax.set_ylim(0, 10)
         self.ax.set_aspect("equal")
-        self.ax.set_facecolor("#dceef5")
+        self.ax.set_facecolor("#38758d")
 
         self.ax.set_xticks([])
         self.ax.set_yticks([])
 
         for spine in self.ax.spines.values():
             spine.set_visible(False)
+            spine.set_color("#d9534f")
+            spine.set_linewidth(3)
+            spine.set_zorder(10)
 
         self.ax.set_title(
             "SealBF",
@@ -32,6 +36,31 @@ class GameRenderer:
             color="#263b49",
             pad=15
         )
+        
+    def _create_environment(self):
+        self.iceberg = Polygon(
+            self.sim.iceberg.vertices,
+            closed=True,
+            facecolor="#dceef5",
+            edgecolor="none",
+            zorder=1
+        )
+
+        self.ax.add_patch(self.iceberg)
+
+        self.obstacles = []
+
+        for obstacle in self.sim.obstacles:
+            hole = Circle(
+                obstacle.center,
+                radius=obstacle.radius,
+                facecolor="#38758d",
+                edgecolor="none",
+                zorder=2
+            )
+
+            self.ax.add_patch(hole)
+            self.obstacles.append(hole)
 
     def _create_markers(self):
         position = self.sim.seal.position
@@ -74,20 +103,20 @@ class GameRenderer:
         )
 
         self.time_text = self.ax.text(
-            0.03, 0.96,
+            0.02, 0.98,
             "",
             transform=self.ax.transAxes,
             fontsize=10,
-            color="#526672",
+            color="white",
             va="top"
         )
 
         self.status_text = self.ax.text(
-            0.97, 0.96,
+            0.98, 0.98,
             "",
             transform=self.ax.transAxes,
             fontsize=10,
-            color="#526672",
+            color="white",
             ha="right",
             va="top"
         )
@@ -123,6 +152,12 @@ class GameRenderer:
 
         self.seal.center = position
         self.collision_boundary.center = position
+        
+        # Highlight collisions
+        in_collision = self.sim.in_collision
+
+        for spine in self.ax.spines.values():
+            spine.set_visible(in_collision)
 
         self._update_arrow(
             self.force_arrow,
